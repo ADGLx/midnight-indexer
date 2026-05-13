@@ -337,6 +337,13 @@ impl DB for LedgerDb {
         })
     }
 
+    fn get_unreachable_keys(&self) -> Vec<ArenaHash<Self::Hasher>> {
+        // split-prove: storage-core 1.0.2 (from our local ledger checkout)
+        // added this method to the DB trait. The indexer never GCs unreachable
+        // nodes, so an empty list is correct for replay-only usage.
+        Vec::new()
+    }
+
     fn size(&self) -> usize {
         block_in_place(|| {
             Handle::current().block_on(async {

@@ -28,7 +28,10 @@ midnight-ledger_v8          = { package = "midnight-ledger", version = "8.0.2" }
 midnight-onchain-runtime_v2 = { package = "midnight-onchain-runtime", version = "2.0" }
 midnight-onchain-runtime_v3 = { package = "midnight-onchain-runtime", version = "3.0.0" }
 midnight-serialize          = { version = "1.0" }
-midnight-storage-core       = { version = "1.1", features = [ "layout-v2" ] }
+# split-prove: drop layout-v2 requirement so local ledger checkout (storage-core
+# 1.0.2) can satisfy this dep via the [patch.crates-io] override below. The
+# indexer code itself does not reference layout-v2 anywhere.
+midnight-storage-core       = { version = "1.0" }
 midnight-transient-crypto   = { version = "2.0" }
 midnight-zswap_v7           = { package = "midnight-zswap", version = "7.0.3" }
 midnight-zswap_v8           = { package = "midnight-zswap", version = "8.0.0" }
@@ -94,3 +97,20 @@ tower-http                  = { version = "0.6" }
 trait-variant               = { version = "0.1" }
 uuid                        = { version = "1.22", features = [ "serde" ] }
 walkdir                     = { version = "2.5" }
+
+# split-prove: route v8 ledger crates to the locally-modified checkout so the
+# indexer's Zswap verifier keys match the rebuilt node. v7 ledger crates
+# continue to resolve from crates.io (used only for legacy-tx replay).
+[patch.crates-io]
+midnight-base-crypto      = { path = "../midnight-ledger/base-crypto" }
+midnight-coin-structure   = { path = "../midnight-ledger/coin-structure" }
+midnight-ledger           = { path = "../midnight-ledger/ledger" }
+midnight-ledger-static    = { path = "../midnight-ledger/static" }
+midnight-onchain-runtime  = { path = "../midnight-ledger/onchain-runtime" }
+midnight-onchain-state    = { path = "../midnight-ledger/onchain-state" }
+midnight-onchain-vm       = { path = "../midnight-ledger/onchain-vm" }
+midnight-serialize        = { path = "../midnight-ledger/serialize" }
+midnight-storage          = { path = "../midnight-ledger/storage" }
+midnight-storage-core     = { path = "../midnight-ledger/storage-core" }
+midnight-transient-crypto = { path = "../midnight-ledger/transient-crypto" }
+midnight-zswap            = { path = "../midnight-ledger/zswap" }
