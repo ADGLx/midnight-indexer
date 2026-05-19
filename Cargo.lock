@@ -4441,21 +4441,28 @@ dependencies = [
 name = "midnight-zswap"
 version = "8.0.0"
 dependencies = [
+ "anyhow",
  "derive-where",
  "fake",
+ "ff",
  "futures",
+ "group",
  "is_sorted",
  "itertools 0.14.0",
  "lazy_static",
  "midnight-base-crypto",
+ "midnight-circuits",
  "midnight-coin-structure",
+ "midnight-curves",
  "midnight-ledger-static",
  "midnight-onchain-runtime 3.0.0",
+ "midnight-proofs",
  "midnight-serialize",
  "midnight-storage 2.0.1",
  "midnight-transient-crypto",
  "rand 0.8.6",
  "serde",
+ "tokio",
  "tracing",
  "zeroize",
 ]
