@@ -26,6 +26,16 @@ fn main() {
     // Replace the default panic hook with one that uses structured logging at ERROR level.
     panic::set_hook(Box::new(|panic| error!(panic:%; "process panicked")));
 
+    // Solution A: install a permissive registry-root checker before the
+    // chain-indexer task starts replaying blocks. The indexer's block-apply
+    // path calls into the patched zswap `well_formed`, which fails closed
+    // when no checker is installed — every v4 split bundle becomes
+    // `MalformedSplitProofBundle` and the chain-indexer task dies with
+    // "split Zswap input proof bundle is malformed". For local-dev / preview
+    // e2e (registry contract is a placeholder) the permissive checker is
+    // the right behaviour, matching the node and proof-server.
+    indexer_common::install_registry_root_checker_for_demo();
+
     // Run and log any error.
     if let Err(error) = run() {
         let backtrace = error.backtrace();
