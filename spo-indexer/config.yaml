@@ -1,7 +1,7 @@
 run_migrations: true
 
 application:
-  network_id: "preview"
+  network_id: "undeployed"
   interval: 5000
   blocks_buffer: 10
   save_ledger_state_after: 1000
@@ -24,7 +24,7 @@ infra:
     max_lifetime: "5m"
 
   node:
-    url: "wss://rpc.preview.midnight.network"
+    url: "ws://127.0.0.1:9944"
     genesis_protocol_version: 16000
     reconnect_max_delay: "10s" # 10ms, 100ms, 1s, 10s
     reconnect_max_attempts: 30 # Roughly 5m
