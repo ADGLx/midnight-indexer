@@ -151,6 +151,7 @@ pub async fn run(
 
             loop {
                 let next_ledger_state = get_and_index_block(
+                    network_id.clone(),
                     caught_up_max_distance,
                     caught_up_leeway,
                     &mut blocks,
@@ -246,6 +247,7 @@ where
 #[allow(clippy::too_many_arguments)]
 #[trace]
 async fn get_and_index_block<E, N>(
+    network_id: NetworkId,
     caught_up_max_distance: u32,
     caught_up_leeway: u32,
     blocks: &mut (impl Stream<Item = Result<node::Block, E>> + Unpin),
@@ -265,6 +267,7 @@ where
     let block = get_next_block(blocks).await?;
 
     let ledger_state = index_block(
+        network_id,
         caught_up_max_distance,
         caught_up_leeway,
         block,
@@ -299,6 +302,7 @@ where
 #[allow(clippy::too_many_arguments)]
 #[trace]
 async fn index_block<N>(
+    network_id: NetworkId,
     caught_up_max_distance: u32,
     caught_up_leeway: u32,
     block: node::Block,
@@ -317,9 +321,13 @@ where
     let (mut block, transactions) = block.into();
 
     let ledger_version = block.protocol_version.ledger_version();
-    ledger_state = ledger_state
-        .translate(ledger_version)
-        .context("translate ledger state")?;
+    ledger_state = if block.height == 0 && ledger_state.ledger_version() != ledger_version {
+        LedgerState::new(network_id, ledger_version).context("create genesis ledger state")?
+    } else {
+        ledger_state
+            .translate(ledger_version)
+            .context("translate ledger state")?
+    };
 
     if *parent_block_timestamp == 0 {
         *parent_block_timestamp = block.timestamp;

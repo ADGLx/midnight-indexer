@@ -26,10 +26,6 @@ fn main() {
     // Replace the default panic hook with one that uses structured logging at ERROR level.
     panic::set_hook(Box::new(|panic| error!(panic:%; "process panicked")));
 
-    // Install the local POC registry-root checker before the chain-indexer
-    // task starts replaying blocks. The patched zswap admission path fails
-    // closed when no checker is installed, which would reject every v4 split
-    // bundle during replay.
     indexer_common::install_local_registry_root_checker();
 
     // Run and log any error.

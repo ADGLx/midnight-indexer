@@ -23,17 +23,15 @@ pub mod infra;
 pub mod stream;
 pub mod telemetry;
 
-/// Install a permissive registry-root checker for the local-node POC.
+/// Log whether the explicit dev-only split registry bypass is enabled.
 ///
-/// patched zswap admission path. The indexer replays every block through
-/// the same `well_formed` verifier the node uses; without a checker
-/// installed the patched zswap fails closed on every v4 split bundle —
-/// the chain-indexer task then exits with
-/// "split Zswap input proof bundle is malformed" and the indexer dies.
-///
-/// The local POC uses a synthetic client-side registry witness rather than
-/// a deployed registry contract, so the indexer accepts any well-formed root.
+/// Production replay validates split registry roots against ledger state.
+/// Synthetic local roots are accepted only when this process is started with
+/// `MIDNIGHT_SPLIT_REGISTRY_DEV_ACCEPT_ALL=1`.
 pub fn install_local_registry_root_checker() {
-    use midnight_zswap_v8::verify::install_registry_root_checker;
-    install_registry_root_checker(Box::new(|_root| true));
+    if std::env::var("MIDNIGHT_SPLIT_REGISTRY_DEV_ACCEPT_ALL").as_deref() == Ok("1") {
+        log::warn!(
+            "MIDNIGHT_SPLIT_REGISTRY_DEV_ACCEPT_ALL=1: synthetic split registry roots are accepted by ledger admission"
+        );
+    }
 }
